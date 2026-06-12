@@ -1,0 +1,31 @@
+name: Garmin Health Sync
+
+on:
+  schedule:
+    # Runs daily at 07:00 UTC. Adjust to suit your timezone -
+    # this should run after your Garmin data for "yesterday" has finalized.
+    - cron: "0 7 * * *"
+  workflow_dispatch: {}  # allows manual runs from the Actions tab
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Garmin sync
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          HEALTH_WEBHOOK_URL: ${{ secrets.HEALTH_WEBHOOK_URL }}
+          HEALTH_WEBHOOK_SECRET: ${{ secrets.HEALTH_WEBHOOK_SECRET }}
+        run: python sync_garmin.py
